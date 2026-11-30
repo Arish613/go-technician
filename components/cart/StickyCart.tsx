@@ -2,12 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { getCheckoutTotals, useCart } from "@/context/CartContext";
 import { CartDialog } from "@/components/cart/CartDialog";
 import { useState } from "react";
 
 export function StickyCart() {
   const { itemCount, getTotalPrice } = useCart();
+  const { total } = getCheckoutTotals(getTotalPrice());
   const [cartOpen, setCartOpen] = useState(false);
 
   if (itemCount === 0) return null;
@@ -31,7 +32,7 @@ export function StickyCart() {
               <span className="text-sm font-semibold">
                 {itemCount} {itemCount === 1 ? "Item" : "Items"}
               </span>
-              <span className="text-xs opacity-90">₹{getTotalPrice()}</span>
+              <span className="text-xs opacity-90">₹{total} (incl. taxes)</span>
             </div>
               {/* <div className="h-8 w-px bg-white/20 mx-2" />
               <span className="font-bold text-base">View Cart</span> */}

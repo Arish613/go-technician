@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useCart, getEffectivePrice } from "@/context/CartContext";
+import { useCart, getEffectivePrice, getCheckoutTotals } from "@/context/CartContext";
 import {
   Dialog,
   DialogContent,
@@ -71,7 +71,10 @@ function isSlotDisabled(slot: string, selectedDate: string) {
 }
 
 export function CartDialog({ open, onOpenChange }: CartDialogProps) {
-  const { items, removeFromCart, clearCart, getTotalPrice, updateQuantity } = useCart();
+  const { items, itemCount, removeFromCart, clearCart, getTotalPrice, updateQuantity } = useCart();
+  const subtotal = getTotalPrice();
+  const { taxesAndFees, total } = getCheckoutTotals(subtotal);
+  const itemCountLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -160,7 +163,9 @@ export function CartDialog({ open, onOpenChange }: CartDialogProps) {
           date: selectedDate,
           time: selectedTime,
         },
-        totalPrice: getTotalPrice(),
+        subtotal,
+        taxesAndFees,
+        totalPrice: total,
       };
 
       const response = await fetch("/api/booking", {
@@ -299,9 +304,19 @@ export function CartDialog({ open, onOpenChange }: CartDialogProps) {
                     </div>
                   ))}
                   <div className="border-t pt-4 mt-4">
-                    <div className=" md:flex justify-between items-center text-lg font-bold">
-                      <span className="max-sm:mr-2">Total:</span>
-                      <span>₹{getTotalPrice()}</span>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>Subtotal:</span>
+                        <span>₹{subtotal}</span>
+                      </div>
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>Taxes &amp; fees:</span>
+                        <span>₹{taxesAndFees}</span>
+                      </div>
+                      <div className="md:flex justify-between items-center border-t pt-2 text-base font-semibold">
+                        <span className="max-sm:mr-2">Total for {itemCountLabel} (incl. taxes):</span>
+                        <span>₹{total}</span>
+                      </div>
                     </div>
                   </div>
                 </>
@@ -496,7 +511,7 @@ export function CartDialog({ open, onOpenChange }: CartDialogProps) {
                   <strong>Time:</strong> {selectedTime}
                 </p>
                 <p>
-                  <strong>Total:</strong> ₹{getTotalPrice()}
+                  <strong>Total for {itemCountLabel} (incl. taxes):</strong> ₹{total}
                 </p>
               </div>
               <div className="mt-6 text-sm text-muted-foreground">
@@ -510,8 +525,8 @@ export function CartDialog({ open, onOpenChange }: CartDialogProps) {
         {/* Footer Buttons */}
         <div className="md:flex justify-between pt-4 border-t items-center">
           {/* Total always visible */}
-          {step > 1 && step < 5 && (<div className="font-bold text-lg mb-2 md:mb-0">
-            Total: ₹{getTotalPrice()}
+          {step > 1 && step < 5 && (<div className="font-semibold text-base mb-2 md:mb-0">
+            Total for {itemCountLabel} (incl. taxes): ₹{total}
           </div>)}
 
           <div className={`${step !== 4 && "flex"}  md:flex gap-2 w-full md:w-auto justify-end`}>

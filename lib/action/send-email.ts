@@ -41,6 +41,8 @@ interface BookingFormData {
     date: string;
     time: string;
   };
+  subtotal: number;
+  taxesAndFees: number;
   totalPrice: number;
 }
 
@@ -252,6 +254,11 @@ export async function sendBookingEmail(formData: BookingFormData) {
     const senderEmail = process.env.SMTP_EMAIL;
     const receiverEmail = process.env.RECEIVER_MAIL;
     const customerEmailAddress = formData.contact.email;
+    const itemCount = formData.items.reduce(
+      (count, item) => count + item.quantity,
+      0,
+    );
+    const itemCountLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
 
     const apiInstance = new Brevo.TransactionalEmailsApi();
     apiInstance.setApiKey(
@@ -313,7 +320,15 @@ export async function sendBookingEmail(formData: BookingFormData) {
                                 <tbody>
                                     ${serviceItemsHtml}
                                     <tr>
-                                        <td colspan="3" style="padding: 15px 0 8px 0; text-align: right; font-size: 16px; font-weight: bold; color: #333333;">Grand Total:</td>
+                                        <td colspan="3" style="padding: 15px 0 8px 0; text-align: right; font-size: 14px; color: #555555;">Subtotal:</td>
+                                        <td style="padding: 15px 0 8px 0; text-align: right; font-size: 14px; color: #333333;">₹${formData.subtotal}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding: 8px 0; text-align: right; font-size: 14px; color: #555555;">Taxes &amp; fees:</td>
+                                        <td style="padding: 8px 0; text-align: right; font-size: 14px; color: #333333;">₹${formData.taxesAndFees}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="padding: 15px 0 8px 0; text-align: right; font-size: 16px; font-weight: bold; color: #333333;">Grand Total for ${itemCountLabel} (incl. taxes):</td>
                                         <td style="padding: 15px 0 8px 0; text-align: right; font-size: 18px; font-weight: bold; color: #2563eb;">₹${formData.totalPrice}</td>
                                     </tr>
                                 </tbody>
@@ -457,11 +472,19 @@ export async function sendBookingEmail(formData: BookingFormData) {
                                         <td style="padding: 12px; border-bottom: 1px solid #e9ecef; color: #333333; text-align: center;">${item.quantity}</td>
                                         <td style="padding: 12px; border-bottom: 1px solid #e9ecef; color: #333333; text-align: right;">₹${item.price * item.quantity}</td>
                                       </tr>
-                                    `,
+                                      `,
                                       )
                                       .join("")}
                                     <tr>
-                                        <td colspan="2" style="padding: 15px 12px 8px 12px; text-align: right; font-size: 16px; font-weight: bold; color: #333333;">Total Amount:</td>
+                                        <td colspan="2" style="padding: 15px 12px 8px 12px; text-align: right; font-size: 14px; color: #555555;">Subtotal:</td>
+                                        <td style="padding: 15px 12px 8px 12px; text-align: right; font-size: 14px; color: #333333;">₹${formData.subtotal}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 8px 12px; text-align: right; font-size: 14px; color: #555555;">Taxes &amp; fees:</td>
+                                        <td style="padding: 8px 12px; text-align: right; font-size: 14px; color: #333333;">₹${formData.taxesAndFees}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 15px 12px 8px 12px; text-align: right; font-size: 16px; font-weight: bold; color: #333333;">Total for ${itemCountLabel} (incl. taxes):</td>
                                         <td style="padding: 15px 12px 8px 12px; text-align: right; font-size: 18px; font-weight: bold; color: #10b981;">₹${formData.totalPrice}</td>
                                     </tr>
                                 </tbody>
