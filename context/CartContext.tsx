@@ -68,6 +68,13 @@ export function getEffectivePrice(item: CartItemBase): number {
   return item.price;
 }
 
+export function getCheckoutTotals(subtotal: number) {
+  const taxesAndFees = Number((subtotal * 0.18).toFixed(2));
+  const total = Number((subtotal + taxesAndFees).toFixed(2));
+
+  return { subtotal, taxesAndFees, total };
+}
+
 interface CartContextType {
   items: CartItem[];
   addToCart: (item: CartItemBase) => void;
