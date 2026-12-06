@@ -12,3 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 See [DESIGN.md](./DESIGN.md) for the design system reference
 
+## Documentation
+
+See [docs/](./docs/) for setup, architecture, data model, routes, API, SEO, admin, and development guides.
+
