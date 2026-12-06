@@ -23,7 +23,7 @@ const legalLinks = [
 const socialLinks = [
   {
     name: "Instagram",
-    href: "https://www.instagram.com/gotechnician.in/",
+    href: "https://www.instagram.com/gotechnicians.official/",
     icon: Instagram,
   },
   {

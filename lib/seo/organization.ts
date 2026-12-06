@@ -37,7 +37,7 @@ export function getOrganizationSchema() {
         },
         email: "gotechnicians.com@gmail.com",
         sameAs: [
-          "https://www.instagram.com/gotechnician.in/",
+          "https://www.instagram.com/gotechnicians.official/",
           "https://www.facebook.com/Official.GoTechnicians/",
           "https://www.linkedin.com/in/gotechnician/",
         ],
@@ -86,7 +86,7 @@ export function getOrganizationSchema() {
         currenciesAccepted: "INR",
         paymentAccepted: "Cash, UPI, Credit Card, Debit Card, Net Banking",
         sameAs: [
-          "https://www.instagram.com/gotechnician.in/",
+          "https://www.instagram.com/gotechnicians.official/",
           "https://www.facebook.com/Official.GoTechnicians/",
           "https://www.linkedin.com/in/gotechnician/",
         ],
